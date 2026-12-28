@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "provider": "github",
+  "projectKey": "super-adaptive/smartcards",
+  "scope": {
+    "teamId": null,
+    "projectId": "PVT_kwDODCoIIs4Bp4jD",
+    "boardId": "11"
+  },
+  "tools": {
+    "prefix": "gh",
+    "kind": "cli"
+  },
+  "columns": {
+    "backlog": [
+      "Backlog"
+    ],
+    "ready": [
+      "Ready"
+    ],
+    "todo": [
+      "Todo"
+    ],
+    "inProgress": [
+      "In progress"
+    ],
+    "inReview": [
+      "In review"
+    ],
+    "done": [
+      "Done"
+    ],
+    "dropped": []
+  },
+  "planning": {
+    "kind": "superpowers",
+    "invoke": {
+      "type": "skill",
+      "steps": [
+        "superpowers:brainstorming",
+        "superpowers:writing-plans"
+      ]
+    },
+    "specsDir": "docs/superpowers/specs",
+    "plansDir": "docs/superpowers/plans",
+    "naming": "<YYYY-MM-DD>-<slug>-design.md",
+    "notes": null
+  },
+  "conventions": {
+    "changelogFile": null,
+    "sourceDirs": [
+      "src"
+    ],
+    "testCommand": "bun run test",
+    "typecheckCommand": "bun run typecheck",
+    "buildCommand": "bun run build"
+  },
+  "nightshift": {
+    "maxTickets": 5,
+    "previewBranchPrefix": "nightshift",
+    "branchPrefix": "",
+    "draftPrs": true,
+    "requireReadyTickets": true
+  }
+}

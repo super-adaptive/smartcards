@@ -1,0 +1,57 @@
+/* CodeMirror inside the modal's title and description: it takes the look of the textarea it stands in for. */
+.shared-field[hidden] {
+  display: none;
+}
+.shared-field.cm-input:focus-within {
+  outline: none;
+  border-color: var(--cm-accent);
+  box-shadow: var(--cm-ring);
+}
+.shared-field.cm-title:focus-within {
+  outline: none;
+  background: #fff;
+  border-color: var(--cm-accent);
+  box-shadow: var(--cm-ring);
+}
+.shared-field.cm-desc {
+  min-height: 160px;
+  padding: 12px 14px;
+  line-height: 1.6;
+}
+.shared-field.cm-desc:not(:focus-within):not(:hover) {
+  border-color: transparent;
+  background: var(--cm-surface);
+}
+.shared-field .cm-editor,
+.shared-field .cm-editor.cm-focused {
+  outline: none;
+  background: transparent;
+  color: inherit;
+}
+.shared-field .cm-scroller {
+  font: inherit;
+  line-height: inherit;
+  overflow: visible;
+}
+.shared-field .cm-content {
+  padding: 0;
+  caret-color: currentColor;
+}
+.shared-field .cm-line {
+  padding: 0;
+}
+.shared-field .cm-placeholder {
+  color: var(--cm-faint);
+}
+.shared-field-hint,
+.shared-field-status {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.shared-field-hint {
+  color: #b42318;
+}
+.shared-field-status {
+  color: var(--cm-muted);
+}

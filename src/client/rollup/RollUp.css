@@ -1,0 +1,338 @@
+/* A roll-up tile: an area tile (4:3 about its boards) or a board tile (4:3 about its frame), drawn in its own box. The node never
+   takes the pointer (a press anywhere pans the canvas); only the header, the rows, the goals and "+ n more" are buttons.
+   Its content picks the layout that fits the box (fit.ts), with every size set inline from screen px at the stepped
+   zoom, so text keeps its size on screen while the box follows the canvas. */
+.react-flow__node-rollup,
+.react-flow__node-boardTile {
+  pointer-events: none;
+}
+.rollup-tile {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--ink) 55%, transparent);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  pointer-events: none;
+}
+.rollup-tile.look-dimmed {
+  opacity: 0.25;
+}
+.rollup-tile.look-hidden {
+  display: none;
+}
+.rollup-tile.fading-in {
+  animation: rollup-fade-in 200ms ease-out;
+}
+.rollup-tile.fading-out {
+  animation: rollup-fade-out 200ms ease-in forwards;
+}
+@keyframes rollup-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rollup-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rollup-tile.fading-in,
+  .rollup-tile.fading-out {
+    animation: none;
+  }
+}
+/* An area tile: its box holds the rows of the layout that fits (fit.ts). Every size is set inline in flow units from
+   screen px at the stepped zoom (font, line height, row height, padding, gaps), so the drawn rows are exactly the rows
+   measured; no row wraps or shrinks, and `overflow: hidden` on the box is only a safety net. */
+.rollup-area {
+  background: #fff;
+}
+.rollup-area-title {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  max-width: 100%;
+  font-weight: 700;
+  color: var(--ink);
+  pointer-events: none;
+}
+.rollup-fit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--ink);
+  pointer-events: none;
+}
+.rollup-fit > * {
+  flex: none;
+}
+.rollup-fit button {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.rollup-fit button:hover {
+  background: rgba(47, 95, 179, 0.08);
+}
+.rollup-fit .rollup-more {
+  flex-direction: row;
+  align-items: center;
+}
+.rollup-line {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.rollup-links {
+  display: flex;
+  flex-direction: column;
+}
+.rollup-muted {
+  color: #6b7280;
+}
+.rollup-blocked {
+  color: #b91c1c;
+  font-weight: 600;
+}
+.rollup-pill {
+  flex: none;
+  background: #fde8e8;
+  color: #b91c1c;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rollup-dot {
+  flex: none;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rollup-dot.small {
+  min-width: 0;
+  padding: 0;
+}
+.rollup-swatch {
+  flex: none;
+  border-radius: 999px;
+}
+.rollup-barline {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.rollup-bar {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.06);
+}
+.rollup-bar > .role-open {
+  background: #64748b;
+}
+.rollup-bar > .role-attention {
+  background: #f59e0b;
+}
+.rollup-bar > .role-done {
+  background: #22c55e;
+}
+.rollup-bar > .role-dropped {
+  background: #b8bec9;
+}
+
+/* The level chip: bottom left, beside the zoom controls. */
+.rollup-level-panel {
+  margin: 0 0 14px 64px;
+}
+.rollup-level {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 12px;
+}
+.rollup-level button {
+  border: 0;
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.rollup-level button:hover {
+  background: color-mix(in srgb, var(--line) 50%, transparent);
+}
+
+/* A board tile: its box holds the rows of the layout that fits (fit.ts), sized inline like the area tile's. */
+.board-tile .rollup-fit {
+  background: #fff;
+}
+.rollup-fit button.rollup-line,
+.rollup-fit .rollup-head {
+  flex-direction: row;
+  align-items: center;
+}
+.rollup-fit .rollup-head {
+  flex: 1 1 auto;
+  width: auto;
+  height: 100%;
+}
+.rollup-not-live {
+  font-weight: 400;
+  border-radius: 999px;
+  background: rgba(100, 116, 139, 0.18);
+}
+/* The frame's chip has a fixed pixel line height; here its size follows the head row's font (15 px), and it stays
+   inside the 22 px row: 0.85em text at line height 1.3, its padding and border come to about 21 px. */
+.board-tile .board-frame-owner {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.1em 0.7em;
+  font-size: 0.85em;
+  line-height: 1.3;
+  border-width: 0.07em;
+}
+.share-section {
+  display: flex;
+  flex-direction: column;
+}
+.share-title {
+  margin: 0;
+  font-weight: 600;
+  color: #6b7280;
+}
+.share-label,
+.share-pct {
+  color: #6b7280;
+}
+.share-count,
+.share-pct {
+  font-variant-numeric: tabular-nums;
+}
+.share-bar {
+  display: block;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.06);
+}
+.share-bar > span {
+  display: block;
+  height: 100%;
+}
+.rollup-fit .rollup-goal {
+  border-left: solid #22c55e;
+}
+
+/* The blocking lines between tiles: one SVG in flow units in the viewport portal, under the tile nodes (z-index 6) and
+   above any area or frame still drawn. Stroke width, dot spacing and the gap are set inline from the stepped zoom. Only
+   the wide transparent hit path takes the pointer, so a press anywhere else still pans the canvas. */
+.rollup-lines,
+.rollup-line-card {
+  --blocked: #dc2626;
+}
+.rollup-lines {
+  position: absolute;
+  z-index: 5;
+  overflow: visible;
+  pointer-events: none;
+}
+.rollup-line {
+  fill: none;
+  stroke: var(--blocked);
+  stroke-linecap: round;
+}
+.rollup-line-hit {
+  fill: none;
+  stroke: transparent;
+  pointer-events: stroke;
+}
+.rollup-lines marker path {
+  fill: var(--blocked);
+}
+.rollup-lines.fading-in {
+  animation: rollup-fade-in 200ms ease-out;
+}
+.rollup-lines.fading-out {
+  animation: rollup-fade-out 200ms ease-in forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rollup-lines.fading-in,
+  .rollup-lines.fading-out {
+    animation: none;
+  }
+}
+/* What hovering a line says, in screen px next to the pointer; it never takes the pointer itself. */
+.rollup-line-card {
+  position: absolute;
+  z-index: 10;
+  transform: translate(12px, 12px);
+  max-width: 360px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink);
+  pointer-events: none;
+}
+.rollup-line-direction + .rollup-line-direction,
+.rollup-line-not-live {
+  margin-top: 6px;
+}
+.rollup-line-title {
+  font-weight: 600;
+  color: #b91c1c;
+}
+.rollup-line-pair,
+.rollup-line-more,
+.rollup-line-not-live {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rollup-line-more,
+.rollup-line-not-live {
+  color: #6b7280;
+}

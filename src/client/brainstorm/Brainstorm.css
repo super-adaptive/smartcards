@@ -1,0 +1,94 @@
+/* A sticky sent to another board leaves a clone: "Sent · now on <board> / <lane>", a pill on the card's bottom edge
+   (front only, like the story map's marks; it takes no pointer). */
+.card .clone-mark.sent-mark {
+  top: auto;
+  right: auto;
+  left: 10px;
+  bottom: -9px;
+  max-width: calc(100% - 20px);
+  background: #2f7d5b;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A brainstorm board: sticky notes, themes and pending proposals. Looks only; the server decides what they mean. */
+.card.face.sticky {
+  background: #fff3a3;
+  border-top: 6px solid #f0d84a;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
+}
+
+.card.face.theme {
+  background: #fff;
+  border: 2px solid #4f6bed;
+  border-top-width: 6px;
+}
+
+.card.face .sticky-author {
+  font-size: 11px;
+  color: rgb(0 0 0 / 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card.face .theme-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: #4f6bed;
+}
+
+.proposal-outline {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px dashed #4f6bed;
+  border-radius: 12px;
+  background: rgb(79 107 237 / 0.05);
+}
+
+.proposal-card {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  background: #fff;
+  border: 2px dashed #4f6bed;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.proposal-title {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.proposal-by {
+  margin-top: 4px;
+  font-size: 11px;
+  color: rgb(0 0 0 / 0.55);
+}
+
+.proposal-card {
+  cursor: pointer;
+}
+
+.proposal-card.selected {
+  border-style: solid;
+  box-shadow: 0 0 0 3px rgb(79 107 237 / 0.35);
+}
+
+.proposal-buttons {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  gap: 4px;
+}
+
+.proposal-buttons button {
+  font-size: 11px;
+  padding: 2px 8px;
+  cursor: pointer;
+}

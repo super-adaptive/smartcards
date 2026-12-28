@@ -1,0 +1,88 @@
+/* Priority badge: P1 #b42318 is shared with the far-zoom corner mark — keep them identical. */
+.prio-badge {
+  --prio: #b42318;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  box-sizing: border-box;
+  border-radius: 999px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  line-height: 1;
+  white-space: nowrap;
+}
+.prio-badge[data-level="1"] {
+  --prio: #b42318;
+  background: var(--prio);
+  color: #fff;
+  border: 2px solid var(--prio);
+  box-shadow: 0 1px 3px rgba(180, 35, 24, 0.45);
+}
+.prio-badge[data-level="2"] {
+  --prio: #c4410c;
+  background: var(--prio);
+  color: #fff;
+  border: 2px solid var(--prio);
+}
+.prio-badge[data-level="3"] {
+  --prio: #a15c07;
+  background: #fff;
+  color: var(--prio);
+  border: 2px solid var(--prio);
+}
+.prio-badge[data-level="4"] {
+  --prio: #5b6475;
+  background: #fff;
+  color: var(--prio);
+  border: 1.5px dashed var(--prio);
+  font-weight: 700;
+}
+.prio-bars {
+  height: 0.95em;
+  width: auto;
+  flex: none;
+}
+.prio-bar {
+  fill: currentColor;
+  opacity: 0.3;
+}
+.prio-bar.lit {
+  opacity: 1;
+}
+
+/* sizes */
+.prio-card {
+  height: 20px;
+  padding: 0 7px 0 6px;
+  font-size: 12px;
+}
+.prio-mid {
+  height: 28px;
+  padding: 0 9px 0 8px;
+  font-size: 17px;
+  gap: 5px;
+}
+.prio-chip {
+  height: 32px;
+  padding: 0 12px 0 10px;
+  font-size: 14px;
+  gap: 6px;
+}
+
+/* On the card: the meta row is faded, but the priority must stay at full strength. */
+.card .meta.with-prio {
+  opacity: 1;
+}
+.card .meta.with-prio > :first-child,
+.card .meta.with-prio .prov {
+  opacity: 0.75;
+}
+/* Mid: in the free bottom corner, so the big title keeps its full width. */
+.card .mid-look .prio-badge {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+}

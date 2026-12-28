@@ -1,0 +1,29 @@
+/* The focused board's actions, just above its frame and left-aligned with it: placed in screen space by
+   DecoratorPlacement, which writes its transform as the view moves. The buttons keep their size at every zoom; only
+   they take the pointer, so the space between them never hides what lies under the bar. */
+.board-decorator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 15;
+  box-sizing: border-box;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.board-decorator > * {
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+.board-decorator button[aria-expanded="true"] {
+  background: #e8eefc;
+}
+.board-decorator button:focus-visible {
+  outline: 2px solid #2f6fed;
+  outline-offset: 1px;
+}

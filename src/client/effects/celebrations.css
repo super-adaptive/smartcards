@@ -1,0 +1,95 @@
+/* Done: a quick stamp. Applied to the flip wrapper so it never fights the flip of the card inside. */
+.flip.sab-done-pop {
+  animation: sab-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.flip.sab-done-pop .card .badge {
+  animation: sab-badge-drop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes sab-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes sab-badge-drop {
+  0% {
+    transform: translateY(-14px) scale(1.4);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Goal achieved: the value card glows; it stays lit longer when the lane closes with it. */
+.vcard.sab-glow {
+  animation: sab-glow 800ms ease-out;
+}
+/* On the goal that closes its lane the glow pulses for the whole celebration. */
+.vcard.sab-glow.long {
+  animation-duration: 800ms;
+  animation-iteration-count: 3;
+}
+@keyframes sab-glow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 196, 0, 0.9);
+  }
+  35% {
+    box-shadow:
+      0 0 18px 8px rgba(255, 196, 0, 0.85),
+      0 0 40px 16px rgba(255, 196, 0, 0.35);
+  }
+  100% {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* Lane closed: the banner drops in at the top of the screen and leaves again. */
+.celebration-banner {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  z-index: 45;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1d2330, #2f5fb3);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow:
+    0 6px 24px rgba(0, 0, 0, 0.3),
+    0 0 0 3px rgba(255, 196, 0, 0.8);
+  pointer-events: none;
+  animation: sab-banner 2500ms ease-in-out both;
+}
+@keyframes sab-banner {
+  0% {
+    transform: translate(-50%, -140px);
+    opacity: 0;
+  }
+  12%,
+  85% {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -140px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip.sab-done-pop,
+  .flip.sab-done-pop .card .badge,
+  .vcard.sab-glow,
+  .celebration-banner {
+    animation: none;
+  }
+}

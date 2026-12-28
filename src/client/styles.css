@@ -1,0 +1,1992 @@
+:root {
+  --ink: #1d2330;
+  --paper: #f4f5f2;
+  --line: #cfd3d9;
+  --lane-even: rgba(255, 255, 255, 0.85);
+  --lane-odd: rgba(0, 0, 0, 0.04);
+  --lane-header: rgba(0, 0, 0, 0.04);
+  /* Column tints: soft enough that they never read as a status colour. Far zoom reads the same variables. The
+     minimap draws areas in the same colours at full strength: `AREA_MINIMAP_COLORS` (canvas/areaNodes.ts) copies their
+     RGB, so change both together. */
+  --tint-slate: rgba(100, 116, 139, 0.1);
+  --tint-blue: rgba(59, 130, 246, 0.09);
+  --tint-teal: rgba(20, 184, 166, 0.09);
+  --tint-green: rgba(34, 197, 94, 0.09);
+  --tint-amber: rgba(245, 158, 11, 0.1);
+  --tint-orange: rgba(249, 115, 22, 0.09);
+  --tint-rose: rgba(244, 63, 94, 0.08);
+  --tint-violet: rgba(139, 92, 246, 0.09);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--paper);
+}
+
+.picker {
+  max-width: 420px;
+  margin: 10vh auto;
+  padding: 0 16px;
+}
+.picker ul {
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.picker form {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+  margin-top: 16px;
+}
+.picker label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  flex: 1;
+}
+.picker input {
+  padding: 6px 8px;
+  font: inherit;
+}
+.error {
+  color: #d64545;
+  font-size: 12px;
+}
+
+.canvas {
+  position: relative; /* the pointer layer fills it */
+  height: 100%;
+  width: 100%;
+}
+/* The draggable ends of a relation: an invisible grab area, and a dot that shows it on hover and selection. */
+/* While the view moves, link lines are solid (viewMotion.ts): dashing long beziers whole at every step is the cost. */
+.canvas.view-moving .link-edge .react-flow__edge-path {
+  /* biome-ignore lint/complexity/noImportantStyles: the dash array is an inline style on the path (LinkEdge) */
+  stroke-dasharray: none !important;
+}
+
+.relation-grab {
+  fill: transparent;
+  pointer-events: all;
+  cursor: move;
+}
+.relation-end {
+  display: none;
+  fill: #fff;
+  stroke-width: 2;
+  pointer-events: none;
+}
+.react-flow__edge:hover .relation-end,
+.react-flow__edge.selected .relation-end {
+  display: inline;
+}
+.toolbar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  background: #fff;
+  padding: 6px 10px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+/* When the toolbar runs out of room, the breadcrumb gives way first, its board title (on the frame too) before the
+   canvas name: each takes what room is left, up to its own width, and ends in an ellipsis. Labels never break; only
+   when even that is not enough do whole controls wrap onto a second line. */
+.toolbar > * {
+  flex-shrink: 0;
+}
+.toolbar > .breadcrumb {
+  flex: 1 1 0;
+  min-width: 12em;
+  max-width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.breadcrumb a {
+  color: inherit;
+}
+.breadcrumb-sep {
+  opacity: 0.5;
+}
+.breadcrumb-canvas,
+.breadcrumb-board {
+  min-width: 3em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.breadcrumb-canvas {
+  flex: 0 1 auto;
+}
+/* The board segment is plain text that fits the board on a click: no button look. */
+.breadcrumb-board {
+  flex: 1 1 0;
+  max-width: max-content;
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.breadcrumb-board strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* "+ Board" opens its name form under it, over the board. */
+.new-board-anchor {
+  position: relative;
+  display: inline-block;
+}
+.new-board-pop {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 30;
+  margin-top: 4px;
+  padding: 8px 10px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+.new-board-at {
+  position: fixed;
+  z-index: 1001;
+  padding: 8px 10px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+/* "Archived boards" from the canvas menu: a popover at the pointer (§9). */
+.archived-boards {
+  position: fixed;
+  z-index: 1001;
+  width: 360px;
+  max-height: 60vh;
+  overflow: auto;
+  padding: 8px 12px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+.archived-boards h4 {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.archived-boards ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.archived-boards li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 0;
+}
+.archived-boards .archived-title {
+  flex: 1 1 auto;
+}
+.archived-view {
+  margin-top: 8px;
+  border-top: 1px solid #ddd;
+  padding-top: 6px;
+}
+.archived-view .archived-note {
+  margin: 0 0 4px;
+  color: #666;
+  font-size: 12px;
+}
+.archived-view li {
+  display: list-item;
+  margin-left: 16px;
+  list-style: disc;
+}
+.new-board-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  width: 280px;
+}
+.new-board-form input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.new-board-template {
+  flex-basis: 100%;
+}
+.new-board-type {
+  flex-basis: 100%;
+  display: flex;
+  gap: 12px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.new-board-type input {
+  flex: none;
+}
+.new-board-error {
+  flex-basis: 100%;
+  color: #d64545;
+  font-size: 12px;
+  white-space: normal;
+}
+.account {
+  position: relative;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+/* The badge is one button with the name; its menu opens under it, over the board. */
+.account .me::after {
+  content: " \25BE";
+}
+.account-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 170px;
+  margin-top: 6px;
+  padding: 6px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+.account-menu button {
+  text-align: left;
+}
+/* The Users entry is a link to the Overview but sits among the buttons. */
+.account-menu a[role="menuitem"] {
+  padding: 1px 6px;
+  border: 2px solid transparent;
+  font-size: 13.33px;
+  color: inherit;
+  text-decoration: none;
+  background: buttonface;
+  border-radius: 3px;
+}
+.account-menu .ac-tag {
+  padding: 2px 6px 4px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.account .muted {
+  opacity: 0.6;
+  font-size: 12px;
+}
+
+/* lanes, in flow coordinates */
+.lane-layer {
+  position: absolute;
+  /* ViewportPortal paints after the nodes; keep the lane bands behind the cards. */
+  z-index: -1;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.lane {
+  position: absolute;
+  left: 0;
+  box-sizing: border-box;
+  border-top: 1px solid var(--line);
+}
+.lane.even {
+  background: var(--lane-even);
+}
+.lane.odd {
+  background: var(--lane-odd);
+}
+.lane-header {
+  position: relative;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px 14px;
+  border-right: 1px solid var(--line);
+  background: var(--lane-header);
+  overflow-y: auto;
+  /* The layer itself ignores the pointer (the bands sit behind the cards); the header takes it back. */
+  pointer-events: auto;
+  font-size: 12px;
+}
+.lane-head-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.lane-grip {
+  cursor: grab;
+  opacity: 0.5;
+  user-select: none;
+  touch-action: none;
+}
+.lane-title {
+  font-weight: 700;
+  font-size: 18px;
+  min-width: 0;
+  flex: 1;
+}
+.lane-title.inline-text,
+.vc-add-input {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  font-size: 18px;
+  cursor: text;
+}
+/* A closed lane's title folds and unfolds it (a double-click renames). */
+.lane-title.inline-text[aria-expanded] {
+  cursor: pointer;
+}
+.lane-chevron {
+  display: inline-block;
+  width: 0.8em;
+  margin-right: 6px;
+  font-size: 1.5em;
+  line-height: 1;
+  color: #2f5fb3;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* A closed lane is faded, all but the fold chevron on its title, which must stay easy to find. */
+.lane.closed.even {
+  background: color-mix(in srgb, var(--lane-even) 60%, transparent);
+}
+.lane.closed.odd {
+  background: color-mix(in srgb, var(--lane-odd) 60%, transparent);
+}
+.lane.closed .lane-header {
+  background: color-mix(in srgb, var(--lane-header) 60%, transparent);
+}
+.lane.closed .lane-header > :not(.lane-head-row),
+.lane.closed .lane-title-text {
+  opacity: 0.6;
+}
+.lane.closed .lane-grip {
+  opacity: 0.3;
+}
+input.lane-title,
+.vc-add-input {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 3px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.vc-add-input {
+  font-size: 12px;
+  font-weight: 400;
+  padding: 3px 5px;
+  margin-bottom: 6px;
+}
+.lane-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0 8px 0 0;
+  font: inherit;
+  font-size: 11px;
+  color: #2f5fb3;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.lane-link.danger {
+  color: #b42323;
+}
+.vcard {
+  background: #dbe7fb;
+  border-left: 5px solid #2f5fb3;
+  border-radius: 5px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.vcard b {
+  display: block;
+  font-size: 12px;
+}
+.vcard.kpi {
+  background: #e9e2f8;
+  border-left-color: #6b46c1;
+}
+.vcard .bar {
+  height: 5px;
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 3px;
+  margin: 4px 0;
+  overflow: hidden;
+}
+.vc-bar-fill {
+  display: block;
+  height: 100%;
+  background: #6b46c1;
+}
+.vcard.editing {
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  margin-inline: 0;
+  min-width: 0;
+}
+.vc-input {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  margin-bottom: 4px;
+}
+.vc-numbers {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.vc-stamp,
+.vc-actions {
+  margin-top: 3px;
+}
+.rollup {
+  display: flex;
+  width: 180px;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.1);
+  margin: 6px 0;
+}
+.rollup span {
+  height: 100%;
+}
+.ready-hint {
+  background: #fff6d6;
+  border: 1px solid #e0a100;
+  border-radius: 4px;
+  padding: 4px 6px;
+  margin: 4px 0;
+}
+.lane-tools {
+  margin-top: 6px;
+}
+.lane-resize {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  pointer-events: auto;
+  height: 8px;
+  cursor: row-resize;
+  touch-action: none;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.12));
+}
+.lane-resize-guide {
+  position: absolute;
+  left: 0;
+  border-top: 2px dashed #2f5fb3;
+  pointer-events: none;
+}
+/* Vertical edge handles: value column width and the width shared by all lanes. Visible on hover. */
+.layout-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  pointer-events: auto;
+  cursor: col-resize;
+  touch-action: none;
+}
+.layout-resize:hover,
+.lane-resize:hover {
+  background: rgba(47, 95, 179, 0.25);
+}
+.layout-resize-guide {
+  position: absolute;
+  top: 0;
+  border-left: 2px dashed #2f5fb3;
+  pointer-events: none;
+}
+.lane-header.closed {
+  padding-top: 6px;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+.lane-header.closed .lane-head-row {
+  margin-bottom: 4px;
+  /* Header budget minus the 6 px top padding and this 4 px margin. */
+  height: calc(var(--collapsed-head-h) - 10px);
+}
+/* One row per value card; the row height is COLLAPSED_ROW_H in src/shared/layout.ts. */
+.vcard-compact {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: var(--collapsed-row-h);
+  padding: 0 6px;
+  border-left: 5px solid #2f5fb3;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.vc-compact-title {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+.vc-compact-stamp {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vcard-compact .lane-link {
+  flex: none;
+}
+/* Achieved goals (full card and compact closed-lane row) are green, replacing the blue/purple accent. */
+.vcard.achieved,
+.vcard-compact.achieved {
+  background: #dcf2e0;
+  border-left-color: #2e8b4a;
+}
+.vcard.achieved .vc-stamp,
+.vcard-compact.achieved .vc-compact-stamp {
+  color: #1e5c33;
+}
+.lane-header.closed .lane-title {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zone-line {
+  position: absolute;
+  top: 0;
+  border-left: 1px dashed #b9bec7;
+}
+/* Columns: tints across every lane, a header row above the top lane, and the column editor popover. */
+.column-tint {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+}
+.tint-slate {
+  background: var(--tint-slate);
+}
+.tint-blue {
+  background: var(--tint-blue);
+}
+.tint-teal {
+  background: var(--tint-teal);
+}
+.tint-green {
+  background: var(--tint-green);
+}
+.tint-amber {
+  background: var(--tint-amber);
+}
+.tint-orange {
+  background: var(--tint-orange);
+}
+.tint-rose {
+  background: var(--tint-rose);
+}
+.tint-violet {
+  background: var(--tint-violet);
+}
+.column-head {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  border-radius: 6px 6px 0 0;
+  border-left: 1px dashed #b9bec7;
+}
+.column-head-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+  pointer-events: auto;
+}
+button.column-head-button {
+  cursor: pointer;
+}
+.column-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+button.column-head-button:hover .column-name {
+  text-decoration: underline;
+}
+.column-logo {
+  object-fit: contain;
+  border-radius: 4px;
+  flex: none;
+}
+.column-icon {
+  flex: none;
+  opacity: 0.8;
+}
+.column-resize {
+  width: 8px;
+  margin-right: -4px;
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+  cursor: col-resize;
+  touch-action: none;
+}
+.column-resize:hover {
+  background: rgba(47, 95, 179, 0.25);
+}
+.column-editor {
+  position: fixed;
+  z-index: 50;
+  width: 320px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  font-size: 13px;
+}
+.column-editor-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.column-editor-row > span:first-child {
+  width: 76px;
+  flex: none;
+  color: #5b6372;
+}
+.column-editor-row input:not([type="file"]),
+.column-editor-row textarea {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+}
+.column-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  max-height: 132px;
+  overflow-y: auto;
+}
+.column-icon-grid button {
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+.column-icon-grid button:hover,
+.column-icon-grid button.selected {
+  border-color: #2f5fb3;
+  background: rgba(47, 95, 179, 0.08);
+}
+.column-upload {
+  cursor: pointer;
+  color: #2f5fb3;
+}
+.column-upload input {
+  display: none;
+}
+.column-tints {
+  display: flex;
+  gap: 6px;
+}
+.column-swatch {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.column-swatch.tint-none {
+  background: linear-gradient(135deg, #fff 45%, #d33 45%, #d33 55%, #fff 55%);
+}
+.column-swatch.selected {
+  outline: 2px solid #2f5fb3;
+  outline-offset: 1px;
+}
+/* Swatches show their tint stronger than the board does, so they can be told apart. */
+.column-swatch:not(.tint-none) {
+  background-blend-mode: multiply;
+  box-shadow: inset 0 0 0 20px currentColor;
+}
+.column-swatch.tint-slate {
+  color: rgba(100, 116, 139, 0.35);
+}
+.column-swatch.tint-blue {
+  color: rgba(59, 130, 246, 0.35);
+}
+.column-swatch.tint-teal {
+  color: rgba(20, 184, 166, 0.35);
+}
+.column-swatch.tint-green {
+  color: rgba(34, 197, 94, 0.35);
+}
+.column-swatch.tint-amber {
+  color: rgba(245, 158, 11, 0.4);
+}
+.column-swatch.tint-orange {
+  color: rgba(249, 115, 22, 0.35);
+}
+.column-swatch.tint-rose {
+  color: rgba(244, 63, 94, 0.3);
+}
+.column-swatch.tint-violet {
+  color: rgba(139, 92, 246, 0.35);
+}
+.column-editor-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.column-editor-spacer {
+  flex: 1;
+}
+.column-delete {
+  color: #b42318;
+}
+.column-editor-message {
+  margin: 0;
+  color: #b42318;
+}
+
+/* card, close look */
+.card {
+  box-sizing: border-box;
+  border-radius: 6px;
+  padding: 8px 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  color: var(--ink);
+  position: relative;
+  cursor: grab;
+}
+.card .look {
+  position: absolute;
+  inset: 0;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 150ms,
+    visibility 150ms;
+}
+.card .look.on {
+  opacity: 1;
+  visibility: visible;
+}
+.card .mid-look {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 12px;
+}
+.card .mid-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+  margin-top: 4px;
+}
+.card .mid-title {
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card .meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.75;
+}
+.card .title {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.25;
+  margin: 8px 0 auto;
+  overflow: hidden;
+}
+.card .foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  gap: 6px;
+}
+.card .owner {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.card .av {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #33415c;
+  color: #fff;
+  font-size: 9px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.card .av.agent {
+  background: #0f766e;
+  border-radius: 4px;
+}
+.card .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #fff;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.card .prio {
+  font-weight: 800;
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1.5px solid var(--ink);
+}
+
+/* far layer and zoom controls */
+.far-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+/* the bottom-centre bar: creation tools, a divider, the zoom buttons */
+.creation-toolbar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  background: #fff;
+  padding: 4px 6px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  font-size: 13px;
+}
+.creation-tools,
+.zoom-controls {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.creation-tools button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.creation-tools .tool-lock {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+}
+.creation-divider {
+  align-self: stretch;
+  width: 1px;
+  background: rgba(0, 0, 0, 0.18);
+}
+.creation-toolbar button.active {
+  font-weight: 700;
+  outline: 2px solid var(--ink);
+}
+/* the Card tool is armed: a crosshair over the whole canvas, cards and frames included */
+.canvas.creating,
+.canvas.creating *:not(.react-flow__panel, .react-flow__panel *),
+.canvas.creating .react-flow__pane::before {
+  cursor: crosshair;
+}
+
+/* flip: the card is two faces on a Y-rotating inner box */
+.flip {
+  perspective: 900px;
+}
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 400ms;
+}
+/* Only a card with a back (built on its first flip) is a 3D box. Hidden backfaces in a 3D box make every face a
+   composited layer of its own, re-rastered at every zoom step: a card that never flipped stays flat, so a view full of
+   cards (a crowded brainstorm, say) zooms as fast as one with a few. */
+.card-inner.turnable {
+  transform-style: preserve-3d;
+}
+.card-inner.flipped {
+  transform: rotateY(180deg);
+}
+.card-inner.turnable > .card.face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+/* The front hides at the flip's midpoint, both ways, so nothing of it (a chip hanging outside, say) shows on the back. */
+.card.face:not(.back) {
+  transition: visibility 0s 200ms;
+}
+.card-inner.flipped .card.face:not(.back),
+.card-inner.flipped .card.face:not(.back) .look {
+  visibility: hidden;
+}
+/* the active look sets its own visibility, so it follows the front's switch */
+.card-inner.flipped .card.face:not(.back) .look {
+  transition:
+    opacity 150ms,
+    visibility 0s 200ms;
+}
+.card.back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  visibility: hidden;
+  transition: visibility 0s 400ms;
+  cursor: pointer;
+  overflow: hidden;
+}
+.card-inner.flipped .card.back {
+  visibility: visible;
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-inner,
+  .card.face:not(.back),
+  .card.back,
+  .card-inner.flipped .card.face:not(.back) .look {
+    transition: none;
+  }
+}
+.back-content {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+/* Laid out at the box width, then scaled down by CardBack until it fits (see fitScale). */
+.back-inner {
+  transform-origin: top left;
+  overflow-wrap: anywhere;
+}
+.back-title {
+  font-weight: 700;
+  font-size: 12px;
+}
+.back-meta {
+  opacity: 0.75;
+}
+.back-content p,
+.back-content ul,
+.back-content dl {
+  margin: 3px 0;
+}
+.back-content ul {
+  padding-left: 14px;
+}
+.back-fields div {
+  display: flex;
+  gap: 4px;
+}
+.back-fields dt {
+  opacity: 0.65;
+}
+.back-fields dd {
+  margin: 0;
+}
+.back-prov {
+  margin-top: 4px;
+  opacity: 0.7;
+  font-style: italic;
+}
+.back-external {
+  margin-top: 3px;
+}
+
+/* the tracker issue a card is linked to: a small mark on the front ("GH #12") */
+.card .ext-mark {
+  flex: none;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.08);
+  color: #333;
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+.card .ext-mark-mid {
+  margin-left: auto;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+/* provenance on the front, title editor, status pop-up */
+.card .meta-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.card .prov {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.card .prov-for {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.12);
+}
+.card .title-edit {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 14px;
+  padding: 6px 8px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+}
+.status-popup {
+  position: fixed;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  padding: 4px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+.status-popup button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.status-popup button:hover,
+.status-popup button.current {
+  background: rgba(0, 0, 0, 0.07);
+}
+.status-popup .picker-sentence {
+  min-width: 0;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.status-popup kbd {
+  flex: none;
+  width: 18px;
+  text-align: center;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.status-popup .swatch {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 11px;
+}
+
+.banner {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: #d64545;
+  color: #fff;
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* relations, handles, focus mode, editable back */
+.react-flow__handle {
+  width: 10px;
+  height: 10px;
+  background: #33415c;
+  border: 2px solid #fff;
+}
+.react-flow__handle.handle-off {
+  opacity: 0;
+  pointer-events: none;
+}
+.react-flow__node.dimmed {
+  opacity: 0.25;
+}
+/* The selected chain (highlighting design 2.3): ring and tint sit on the node box, so both faces carry them. */
+/* Specific enough to beat React Flow's `outline: none` on a focused, selectable node. */
+.react-flow__node.selectable.chain-root {
+  outline: 4px solid #d64545;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.react-flow__node.chain-impacted::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: rgba(214, 69, 69, 0.22);
+  pointer-events: none;
+}
+.back-row {
+  display: block;
+  margin: 4px 0;
+}
+.back-row > span {
+  display: block;
+  opacity: 0.65;
+}
+.back-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.editor {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 32px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+@media (max-width: 900px) {
+  .editor {
+    grid-template-columns: 1fr;
+  }
+}
+.editor input,
+.editor select,
+.editor textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+}
+.editor a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.editor ul {
+  padding-left: 18px;
+}
+.back-notes {
+  list-style: none;
+  padding-left: 0;
+}
+.back-notes button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.back-prov {
+  margin-top: 4px;
+}
+.back-delete {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+.back-delete .danger {
+  background: #d64545;
+  color: #fff;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 20, 30, 0.5);
+}
+.modal {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100vw, max(90vw, 640px));
+  height: min(100vh, max(85vh, 480px));
+  overflow-y: auto;
+  padding: 24px 32px;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 10px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  outline: none;
+}
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  border: 0;
+  background: none;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* filters, changed markers, saved views */
+.toolbar button[aria-expanded="true"] {
+  background: #e8eefc;
+}
+.react-flow__panel.filterbar-panel {
+  margin-top: 52px;
+  max-width: calc(100% - 24px);
+}
+.filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  background: #fff;
+  padding: 8px 10px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+  max-height: 40vh;
+  overflow: auto;
+}
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.chip-label {
+  opacity: 0.55;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+.chip {
+  font: inherit;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #c3cad6;
+  background: #fff;
+  cursor: pointer;
+}
+.chip.off {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+.chip.active {
+  background: #33415c;
+  color: #fff;
+  border-color: #33415c;
+}
+.chip:focus-visible,
+.toolbar button:focus-visible {
+  outline: 2px solid #2f6fed;
+  outline-offset: 1px;
+}
+.changed-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #2f6fed;
+  border: 2px solid #fff;
+  z-index: 2;
+}
+/* a card whose link lost its other end (a deleted card, or a board off this canvas) */
+.link-dangling {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 12px;
+  line-height: 1;
+  color: #b42318;
+  z-index: 2;
+}
+/* the view picker (V): a popover under the toolbar, owned by the canvas */
+.view-picker {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(70vh, 560px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  font-size: 14px;
+}
+.view-picker input {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.view-list {
+  overflow-y: auto;
+}
+.view-section-label {
+  padding: 6px 8px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.6;
+}
+.view-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.view-row.active {
+  background: rgba(0, 0, 0, 0.07);
+}
+.view-row.unavailable {
+  cursor: default;
+  opacity: 0.55;
+}
+.view-number {
+  width: 1ch;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.view-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.view-scope {
+  font-size: 12px;
+  opacity: 0.6;
+}
+.view-picker .muted {
+  margin: 6px 8px;
+  opacity: 0.55;
+}
+.view-actions {
+  display: flex;
+  gap: 4px;
+}
+.view-actions button {
+  font: inherit;
+  font-size: 12px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+.view-actions button.danger {
+  border-color: #d64545;
+  color: #d64545;
+}
+.view-rename {
+  flex: 1;
+  min-width: 0;
+}
+.view-save {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.view-save-options {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 12px;
+}
+.view-save-options select {
+  font: inherit;
+  min-width: 0;
+}
+.view-include {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.view-save button[type="submit"] {
+  align-self: flex-end;
+  font: inherit;
+}
+.view-notice {
+  margin: 0 8px;
+  font-size: 12px;
+  color: #b00020;
+}
+
+/* check-in mode: start control, walk highlight, bottom bar, summary */
+.checkin-start {
+  font-weight: 600;
+}
+.checkin-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.checkin-choice .chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* Drawn in flow pixels, so thick enough to read at Mid zoom (half size) from across a meeting room. */
+.react-flow__node.checkin-focus .flip {
+  border-radius: 10px;
+  outline: 8px solid #2f6fed;
+  outline-offset: 6px;
+  box-shadow: 0 0 0 26px rgba(47, 111, 237, 0.2);
+}
+.lane.checkin-lane::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 4px solid #2f6fed;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 8px rgba(47, 111, 237, 0.1);
+  pointer-events: none;
+}
+.new-flag {
+  position: absolute;
+  top: -9px;
+  left: 10px;
+  z-index: 2;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #2f6fed;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.checkin-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  padding: 10px 12px 10px 16px;
+  border-radius: 12px;
+  background: #1d2330;
+  color: #fff;
+  font-size: 14px;
+  box-shadow: 0 8px 28px rgba(17, 22, 33, 0.35);
+}
+.checkin-live {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #3ecf7a;
+  box-shadow: 0 0 0 4px rgba(62, 207, 122, 0.25);
+}
+.checkin-where {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.checkin-where strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+}
+.checkin-where span {
+  opacity: 0.7;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.checkin-nav {
+  display: flex;
+  gap: 4px;
+}
+.checkin-bar button {
+  font: inherit;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  cursor: pointer;
+}
+.checkin-bar button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+}
+.checkin-bar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.checkin-bar button.checkin-end {
+  border-color: transparent;
+  background: #fff;
+  color: #1d2330;
+  font-weight: 600;
+}
+.checkin-bar button.checkin-end:hover:not(:disabled) {
+  background: #e8eefc;
+}
+.modal.checkin-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(860px, calc(100vw - 32px));
+  height: auto;
+  max-height: 85vh;
+  border-radius: 16px;
+}
+.checkin-summary h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.summary-counts {
+  margin: 4px 0 0;
+  color: #596274;
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 28px;
+}
+@media (max-width: 700px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.checkin-summary h3 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #596274;
+}
+.summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #eef0f4;
+  font-size: 14px;
+}
+.summary-title {
+  flex: 1 1 140px;
+  min-width: 0;
+  font-weight: 500;
+}
+.summary-move {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #596274;
+}
+.checkin-summary .badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.summary-by,
+.summary-lane {
+  color: #6b7486;
+  font-size: 12px;
+}
+.summary-none {
+  margin: 0;
+  color: #8a94a6;
+  font-size: 13px;
+}
+.checkin-summary footer {
+  display: flex;
+  justify-content: flex-end;
+}
+.checkin-summary footer button {
+  font: inherit;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #1d2330;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* a card whose code type is not installed */
+.card .type-unavailable {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #fde7e4;
+  color: #b42318;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+.card .mid-look .type-unavailable {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.vcard.focused {
+  outline: 2px solid #6b46c1;
+}
+.cm-vc-toggle {
+  display: block;
+  font-size: 13px;
+}
+
+.vc-title-btn {
+  all: unset;
+  cursor: pointer;
+}
+
+/* The canvas's own notices (a board that can't go there): above the zoom controls and the board's toasts. */
+.canvas-toast {
+  position: fixed;
+  bottom: 120px;
+  left: 50%;
+  z-index: 2000;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #1d2330;
+  color: #fff;
+  font-size: 14px;
+}
+/* The Requests popover under its button: links asked of this board and sent from it. */
+.link-requests-anchor {
+  position: relative;
+  display: inline-block;
+}
+.link-requests-pop {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 30;
+  min-width: 360px;
+  max-width: 520px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+.link-requests h4 {
+  margin: 8px 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.link-requests ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.link-requests li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 4px 0;
+}
+.link-request-actions {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.relation-picker-outcome {
+  margin: 4px 8px 2px;
+  font-size: 12px;
+  color: #5b6577;
+}
+/* a linked clone: the link icon and "<board> · <lane>", inside the face, bottom-left; never takes a click */
+.card .clone-mark {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 2;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #5b6475;
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+/* ⌥-drag over a board that takes a clone (M11): letting go clones; a drag-time mark on the front, centred on top */
+.card.drag-clone {
+  outline: 2px dashed #3b6fd8;
+  outline-offset: 2px;
+}
+.card .drag-clone-mark {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-radius: 50%;
+  background: #3b6fd8;
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.card .clone-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 24px);
+  font-size: 10px;
+  line-height: 14px;
+  opacity: 0.8;
+}
+.card .clone-chip svg {
+  flex: none;
+}
+.card button.clone-chip-text {
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted;
+}
+.card .clone-chip-list {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 96px;
+  padding: 4px;
+  border-radius: 6px;
+  background: #fff;
+  color: #222;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.card .clone-chip-list button {
+  padding: 3px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.card .clone-chip-list button:hover,
+.card .clone-chip-list button:focus-visible {
+  background: #e8ecf4;
+}
+.card .clone-chip-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card .clone-chip.front.full {
+  position: relative; /* anchors the host list */
+  align-self: flex-start;
+  flex: none;
+  margin: 2px 0 4px;
+}
+.card .clone-chip.front.icon {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  z-index: 2;
+}
+.card .back-marks {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  display: flex;
+}
+.card .back-content.has-marks {
+  height: calc(100% - 16px);
+}
+.card.clone-gone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #6b7280;
+  border-style: dashed;
+}
+.card .clone-gone-text {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+.card .clone-remove {
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 10px;
+  border: 1px solid #b8bec9;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.edge-label {
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+  stroke: #fff;
+  stroke-width: 4px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+
+/* the Tracker tab: a sync's health */
+.tr-health {
+  margin: 0;
+  font-size: 12px;
+  color: #444;
+}
+
+/* a two-way sync flagged this card: a dot on the front, a line on the back */
+.card .sync-mark {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c08a00;
+  align-self: center;
+}
+.card .sync-mark-conflict {
+  background: #d64545;
+}
+.back-sync {
+  margin-top: 3px;
+  color: #a33;
+}
+.column-icon-more {
+  grid-column: 1 / -1;
+  margin: 2px 0;
+  font-size: 12px;
+  color: #667085;
+  text-align: center;
+}
+.pack-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  background: currentColor;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}

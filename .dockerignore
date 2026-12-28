@@ -1,0 +1,14 @@
+# An allow list: nothing reaches the image unless it is named here (no .env files, boards or videos by accident).
+*
+!package.json
+!bun.lock
+!tsconfig.json
+!vite.config.ts
+!index.html
+!LICENSE
+!THIRD_PARTY_LICENSES.md
+!scripts
+!src
+**/*.test.ts
+**/*.test.tsx
+**/*.buntest.ts

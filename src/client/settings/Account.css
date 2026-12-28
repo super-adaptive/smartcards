@@ -1,0 +1,293 @@
+/* The account dialog: tokens and users. Scoped under .ac-*; the frame comes from Board settings' .sd-*. */
+.ac-empty {
+  color: var(--cm-muted);
+}
+
+.ac-tokens {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.ac-token {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) 150px 170px minmax(90px, auto);
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 2px 8px;
+  border-bottom: 1px solid #eceef2;
+}
+.ac-token[data-revoked] {
+  color: var(--cm-faint);
+}
+.ac-token .sd-error {
+  grid-column: 1 / -1;
+}
+
+.ac-secret {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid #f5d48a;
+  border-radius: 8px;
+  background: #fff8e6;
+}
+.ac-secret p,
+.ac-secret pre {
+  margin: 0;
+}
+.ac-secret pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ac-secret-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.ac-secret-value code {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.ac-hint {
+  margin: 0 0 12px;
+  color: var(--cm-faint);
+}
+.ac-connect {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 100%;
+}
+.ac-connect-tabs {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ac-connect-tabs [aria-pressed="true"] {
+  background: #1f2937;
+  border-color: #1f2937;
+  color: #fff;
+}
+.ac-connect ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+.ac-snippet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 4px;
+}
+.ac-snippet pre {
+  max-width: 100%;
+  margin: 0;
+  padding: 8px;
+  overflow-x: auto;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid #f0e0b8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.ac-user {
+  border-bottom: 1px solid #eceef2;
+}
+.ac-user .sd-row {
+  border-bottom: 0;
+}
+.ac-user > p,
+.ac-user > .ac-tokens {
+  margin: 4px 8px 8px;
+}
+.ac-user[data-disabled] .sd-name {
+  color: var(--cm-faint);
+}
+/* the dialog's title, with the Organisation admin tag beside it */
+.ac-title {
+  display: flex;
+  align-items: baseline;
+}
+.ac-tag {
+  margin-left: 8px;
+  color: var(--cm-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ac-email {
+  display: block;
+  color: var(--cm-muted);
+  font-size: 12px;
+}
+
+.ac-canvases {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 12px;
+}
+.ac-canvases legend {
+  padding: 0;
+  color: var(--cm-muted);
+}
+.ac-canvas {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+/* Change password: a small dialog in the account look */
+.modal.cm-modal.ac-password {
+  width: min(420px, 92vw);
+  font-size: 14px;
+}
+.ac-password-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 24px 20px;
+}
+.ac-password-body p {
+  margin: 0;
+}
+.ac-password-body label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--cm-muted);
+  font-size: 12px;
+}
+.ac-password-body textarea {
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid var(--cm-border);
+  border-radius: 6px;
+  font: inherit;
+  resize: vertical;
+}
+.ac-password-body input,
+.ac-new-user input,
+.ac-new-user select,
+.ac-reset input {
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--cm-border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+}
+.ac-password-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Users: the New user form above the list, and a row's reset form */
+.ac-new-user {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  margin: 0 8px 12px;
+}
+.ac-new-user label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--cm-muted);
+  font-size: 12px;
+}
+.ac-new-user .sd-error,
+.ac-new-user .ac-password-actions {
+  grid-column: 1 / -1;
+}
+.ac-reset {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 4px 8px 8px;
+}
+.ac-reset input {
+  flex: 1;
+  min-width: 0;
+}
+.ac-users-actions {
+  margin: 0 8px 12px;
+}
+
+/* The emergency override banner: a pill over the right edge of the page, above the minimap while it is on */
+.override-banner {
+  /* Over the page, so it adds no height: the canvas keeps the full window. */
+  position: fixed;
+  /* Above the minimap (bottom right), clear of the toolbar, the zoom bar and the check-in bar. */
+  bottom: 176px;
+  right: 12px;
+  z-index: 60;
+  border-radius: 999px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 4px 12px;
+  background: #b4440a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.override-banner button {
+  padding: 2px 10px;
+  border: 1px solid #fff;
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Templates: a row of the Overview tab, and the Save as template choice */
+.ac-template-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ac-template-note {
+  display: block;
+  color: var(--cm-muted);
+  font-size: 12px;
+}
+.ac-template-actions {
+  display: flex;
+  gap: 6px;
+}
+.ac-template-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.ac-template-choice label {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  font-size: 14px;
+}

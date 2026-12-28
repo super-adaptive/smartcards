@@ -1,0 +1,77 @@
+/* A board's frame on the canvas: a React Flow node whose children are the board's cards. Only the title bar and the
+   lanes' own controls take the pointer, so a drag on a lane or the margin pans the canvas. */
+.react-flow__node-board {
+  pointer-events: none;
+}
+.board-frame {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--frame-bg, rgba(255, 255, 255, 0.55));
+}
+/* At Far the Far layer draws the frame, under React Flow's nodes: the node is only a box there. */
+.board-frame.far {
+  border-color: transparent;
+  background: none;
+}
+.board-frame-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 56px;
+  box-sizing: border-box;
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  pointer-events: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  gap: 12px;
+}
+/* The title gives way first: it ends in an ellipsis, the owner keeps its text up to 16 characters. */
+.board-frame-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.board-frame-rename {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+.board-frame-owner {
+  flex: 0 0 auto;
+  max-width: 16ch;
+  box-sizing: content-box;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.board-frame.far .board-frame-title {
+  color: transparent;
+}
+.board-frame-lanes {
+  position: absolute;
+  /* Its own stacking context: the lane layer's z-index -1 keeps it behind nothing but this box. */
+  z-index: 0;
+}

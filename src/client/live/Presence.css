@@ -1,0 +1,83 @@
+.presence-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pres-av {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--pres, #6b7280);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.pres-av.agent {
+  border-radius: 4px;
+}
+
+.pres-av.agent.working {
+  animation: pres-pulse 1.6s ease-in-out infinite;
+}
+
+.pres-av.small {
+  width: 18px;
+  height: 18px;
+  font-size: 9px;
+}
+
+.pres-more {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+/* On a card: top right, over the meta row, never taking clicks. */
+.card-presence {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 2px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cm-presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: auto;
+  margin-left: 12px;
+}
+
+@keyframes pres-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pres-av.agent.working {
+    animation: none;
+  }
+}
+
+.live-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 2000;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #1d2330;
+  color: #fff;
+  font-size: 14px;
+}

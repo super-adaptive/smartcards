@@ -1,0 +1,55 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+build/
+*.tsbuildinfo
+
+# test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# env
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+bun-debug.log*
+
+# local board data written by dev runs (example boards live in examples/)
+data/
+
+# tooling
+.superpowers/
+.playwright-mcp/
+.claude/settings.local.json
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code worktrees
+.claude/worktrees/
+
+# recorded feature demos
+demo-output/
+
+# e2e sign-in states and tokens
+e2e/.auth/
+
+# Terraform: state and variable files hold secrets
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfvars

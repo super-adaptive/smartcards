@@ -1,0 +1,72 @@
+/* The lists of people in Board settings (Access) and the Canvas admins dialog. */
+fieldset.pp-list {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.pp-list legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.pp-list ul {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.pp-list li {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) auto 76px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+.pp-list li[data-disabled] .pp-name {
+  color: var(--cm-faint);
+}
+.pp-note {
+  margin: 0;
+  color: var(--cm-muted);
+  font-size: 12px;
+}
+.pp-add {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 110px;
+  align-items: center;
+  gap: 8px;
+}
+.pp-add select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--cm-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--cm-ink);
+  font: inherit;
+}
+.pp-add select:focus {
+  border-color: var(--cm-accent);
+  outline: none;
+  box-shadow: var(--cm-ring);
+}
+.pp-radios {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.pp-radios legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.pp-radios label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

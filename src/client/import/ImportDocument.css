@@ -1,0 +1,87 @@
+/* "Import document…" (#54): extends the card modal's .modal-backdrop / .modal.cm-modal look and the settings head. */
+.modal.imp-modal {
+  width: min(720px, 94vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+.imp-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 8px 24px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.imp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--cm-muted);
+}
+.imp-field.imp-inline {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.imp-field textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  resize: vertical;
+}
+.imp-field input:not([type]),
+.imp-field textarea,
+.imp-field select {
+  color: var(--cm-ink);
+  border: 1px solid var(--cm-border-strong);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+.imp-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  border: 1px solid var(--cm-border);
+  border-radius: 8px;
+  padding: 8px 12px 12px;
+  margin: 0;
+}
+.imp-preview {
+  background: var(--cm-surface);
+  border: 1px solid var(--cm-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--cm-ink);
+}
+.imp-summary,
+.imp-warnings {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+.imp-warnings {
+  color: #8a5300;
+}
+.imp-error {
+  margin: 0;
+  color: var(--cm-danger);
+  font-size: 13px;
+}
+.imp-actions {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--cm-border);
+}
+.imp-actions .imp-confirm:not(:disabled) {
+  background: var(--cm-accent);
+  border-color: var(--cm-accent);
+  color: #fff;
+}

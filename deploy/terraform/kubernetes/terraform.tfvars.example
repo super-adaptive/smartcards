@@ -1,0 +1,12 @@
+image           = "ghcr.io/super-adaptive/smartcards:0.1.0"
+hostname        = "board.example.com"
+admin_email     = "you@example.com"
+kube_context    = "my-cluster"
+trusted_proxies = "10.0.0.0/8" # the pod network of your cluster
+
+# ingress_annotations = {
+#   "cert-manager.io/cluster-issuer"                 = "letsencrypt"
+#   "nginx.ingress.kubernetes.io/proxy-read-timeout" = "3600"
+#   "nginx.ingress.kubernetes.io/proxy-send-timeout" = "3600"
+# }
+# Pass secrets as environment variables instead: TF_VAR_storage_url, TF_VAR_admin_password, TF_VAR_oidc, TF_VAR_registry_auth

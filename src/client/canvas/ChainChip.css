@@ -1,0 +1,24 @@
+/* The chain's size, fixed top centre of the pane (not attached to a card, so it stays while the view jumps). */
+.chain-chip-panel {
+  z-index: 14;
+  pointer-events: none;
+}
+.chain-chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 1px solid #c9d2e3;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f2a44;
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 15%);
+  pointer-events: auto;
+}
+.chain-chip-button {
+  cursor: pointer;
+}
+.chain-chip-button:hover {
+  background: #e8eefc;
+}

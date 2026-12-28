@@ -1,0 +1,38 @@
+/* Above the canvas and its controls, never in the way of a click. Movement is written by the layer's frame loop. */
+.live-pointers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.live-pointer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none; /* shown by the frame loop once it has a place for it */
+  opacity: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+  color: var(--pointer);
+}
+
+.live-pointer-arrow {
+  display: block;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
+}
+
+.live-pointer-name {
+  position: absolute;
+  left: 14px;
+  top: 16px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: var(--pointer);
+  color: #fff;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+}
